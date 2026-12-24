@@ -4,4 +4,6 @@ Gra imprezowa na telewizor dla 2-8 osób: minigry z poduszkami, quiz, kalambury,
 
 https://tylkotak7.github.io/tv
 
+Prowadzi kot. Jego głos to nagrania z ElevenLabs w folderze `kot`.
+
 Kontury krajów: Natural Earth (domena publiczna).
