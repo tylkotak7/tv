@@ -889,8 +889,8 @@ function host(){
   /* dźwięk */
   const SND=Sound(),sfx=SND.X;let sndOn=false;
   SND.S.m=ls.get('kb-vm')===null?1:clamp(+ls.get('kb-vm')|0,0,2);SND.S.s=ls.get('kb-vs')===null?2:clamp(+ls.get('kb-vs')|0,0,2);
-  const wake=()=>{try{if(!SND.ac){const A=window.AudioContext||window.webkitAudioContext;SND.boot(new A())}SND.ac.resume();sndOn=true}catch(e){}};
-  ['keydown','click','pointerdown'].forEach(t=>addEventListener(t,wake));
+  const wake=()=>{try{if(!SND.ac){const A=window.AudioContext||window.webkitAudioContext;SND.boot(new A());SND.ac.onstatechange=()=>{sndOn=SND.ac.state==='running'}}const ok=()=>{sndOn=SND.ac.state==='running'},q=SND.ac.resume();if(q&&q.then)q.then(ok,ok);ok()}catch(e){}};
+  ['keydown','keyup','click','pointerdown','pointerup','touchend'].forEach(t=>addEventListener(t,wake,true));
   function music(){const t=state==='final'?'final':state==='quiz'?(Z.ph==='rank'?'final':'quiz'):state==='lic'?(/go|late|ready/.test(A.ph)?'':'game'):state==='who'?(B.ph==='titles'?'final':'lobby'):state==='map'||state==='pm'?'quiz':state==='play'||state==='intro'?(G.pad==='one'?(state==='play'&&G.ph==='go'?'':'sleep'):'game'):'lobby';
     SND.duck(talking()||state==='intro');SND.music(t,state==='play'&&G.time<900&&tm<10||state==='quiz'&&Z.ph==='ask'&&tm<5||state==='draw'&&K.ph==='draw'&&tm<10||state==='map'&&M.ph==='ask'&&tm<5||state==='pm'&&N.ph==='write'&&tm<13)}
 
@@ -1604,6 +1604,7 @@ function host(){
     if(w.m==='w')catF(Math.floor(w.f)%12,w.x,405,z,w.d);else if(w.m==='n'){catF(24+(T*.9|0)%2,w.x,405,z,w.d);for(let i=0;i<3;i++){const q=(T*.4+i*.33)%1;c.globalAlpha=1-q;txt('z',w.x+w.d*(46+q*26),350-q*50,18+q*14,'#fff')}c.globalAlpha=1}else catF(sitF(KT.m),w.x,405,z,1)}
   // poduszki i ikony liczone po jednej na klatkę, zanim ktoś ich potrzebuje
   let wrm=0;const warm=()=>{if(wrm<12)pillowBody(wrm);else if(wrm<30)icon(document.createElement('canvas').getContext('2d'),wrm<20?MK[wrm-12]:'g'+(wrm-20),30,30,48,0);wrm++};
+  function drawMute(){if(sndOn)return;const x=1090,y=690,w=350,z=1+.025*Math.sin(T*4);c.save();c.translate(x,y);c.scale(z,z);box(-w/2,-20,w,46,23,'rgba(42,21,48,.45)');box(-w/2,-24,w,46,23,'#ffd23c');txt('Włącz dźwięk: OK na pilocie',0,0,25,INK,'center',w-26);c.restore()}
   function drawHost(dt){
     KT.k+=((kbusy()?1:0)-KT.k)*Math.min(1,dt*9);if(KT.k<.02){KT.k=0;return}
     let v=0;if(KT.an&&KT.src.length&&kbusy()){KT.an.getByteTimeDomainData(KT.buf);let e=0;for(let i=0;i<512;i+=4){const d=(KT.buf[i]-128)/128;e+=d*d}v=clamp(Math.sqrt(e/128)*4.2,0,1)}else if(kbusy()&&now()<KT.end-.5)v=.35+.35*Math.sin(T*17)*Math.sin(T*5.3);
@@ -1667,7 +1668,7 @@ function host(){
     txt('Bez aparatu: wejdź na stronę i wpisz kod '+room,70,221,26,'#fff','left',700);
     txt(Q?base.replace(/^https?:\/\//,'').replace(/\/$/,''):'',70,250,26,'#fff','left',700);
     if(!netUp)txt('Łączę z internetem…',70,281,24,'#ffb39c','left',700);
-    else if(!sndOn)txt('Dźwięk: naciśnij OK na pilocie',70,281,24,'#bfe5e1','left',700);
+
     P.forEach((p,i)=>{p.drop=Math.max(0,p.drop-dt*2);const n=Math.max(P.length,1),s=Math.min(180,920/n),x=640+(i-(n-1)/2)*s,y=540-Math.pow(p.drop,2)*500,ld=p.drop?0:Math.exp(-(p.lt=(p.lt||0)+dt)*5)*Math.cos(p.lt*16)*.28,b=Math.sin(T*3+i)*.03-ld;oval(x,602,Math.min(56,s*.38)*1.02,9,'rgba(90,25,30,.35)');c.globalAlpha=p.on?1:.4;pillow(x,y,Math.min(58,s*.38),p.c,{sy:1+b,sx:1-b,happy:p===lead(),dx:Math.sin(T+i)});c.globalAlpha=1;tag(p,x,624,s-6)});
     const l=lead();txt(!l?'Kanapa czeka na poduszki':P.length<2?'Jeszcze ktoś? '+l.n+' może też dodać bota.':l.n+' wybiera grę na telefonie',640,694,28,'#fff','center',1100);
   }
@@ -1723,7 +1724,7 @@ function host(){
       if(state==='result')board(G.name,L,'g')}
     if(state==='lobby'||state==='final')drawMenu(dt);
     if(wrm<30)warm();drawWipe(dt);
-    kwatch();drawHost(dt);
+    kwatch();drawMute();drawHost(dt);
     requestAnimationFrame(frame);
   }
   window.KB={get s(){return{state:state,tm:tm,gi:gi,room:room,P:P,Z:Z,K:K,M:M,N:N,A:A,B:B,KT:KT}},SND:SND,skip(){tm=Math.min(tm,.05)}};
