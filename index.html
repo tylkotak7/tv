@@ -1689,7 +1689,7 @@ function host(){
     if(state==='play'&&!KT.one.o&&(G.name===GN[6]&&P.some(p=>p.a&&p.lf<=0)&&tm>4||G.name===GN[11]&&P.some(p=>p.a&&p.ser>=3)&&tm<34)){KT.one.o=1;kplay(G.name===GN[6]?'o1':'o2')}
     if(KT.pend&&!kbusy()){const s=KT.pend;KT.pend='';say(s)}
   }
-  const KIMG=new Image();KIMG.src='kot3.webp';
+  const KIMG=new Image();KIMG.src='kot4.webp';
   const catF=(i,x,y,z,d)=>{if(!KIMG.width)return;c.save();c.translate(x,y);c.scale(z*(d||1),z);c.drawImage(KIMG,(i%8)*360,(i/8|0)*360,360,360,-180,-344,360,360);c.restore()};
   // klatki: 0 chód, 12 i 18 siad (pysk 0-4, mrugnięcie), 24 siad z machaniem łapą, 30 mycie, 36 drzemka, 40 radość
   const sitF=m=>{const t=kbusy();if(t&&(state==='final'||/^(z_ok|n_v|v1)/.test(KT.cur||'')))return 40+(T*6|0)%4;const g=t&&T%5<2.7?24:T%19<9?12:18;return T%4.3<.14&&m<.2?g+5:g+Math.min(4,Math.round(m*4.4))},napF=()=>36+(T*2.2|0)%4;
