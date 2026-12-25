@@ -1689,13 +1689,13 @@ function host(){
     if(state==='play'&&!KT.one.o&&(G.name===GN[6]&&P.some(p=>p.a&&p.lf<=0)&&tm>4||G.name===GN[11]&&P.some(p=>p.a&&p.ser>=3)&&tm<34)){KT.one.o=1;kplay(G.name===GN[6]?'o1':'o2')}
     if(KT.pend&&!kbusy()){const s=KT.pend;KT.pend='';say(s)}
   }
-  const KIMG=new Image();KIMG.src='kot2.webp';
-  const catF=(i,x,y,z,d)=>{if(!KIMG.width)return;c.save();c.translate(x,y);c.scale(z*(d||1),z);c.drawImage(KIMG,(i%8)*360,(i/8|0)*330,360,330,-180,-314,360,330);c.restore()};
+  const KIMG=new Image();KIMG.src='kot3.webp';
+  const catF=(i,x,y,z,d)=>{if(!KIMG.width)return;c.save();c.translate(x,y);c.scale(z*(d||1),z);c.drawImage(KIMG,(i%8)*360,(i/8|0)*360,360,360,-180,-344,360,360);c.restore()};
   // klatki: 0 chód, 12 i 18 siad (pysk 0-4, mrugnięcie), 24 siad z machaniem łapą, 30 mycie, 36 drzemka, 40 radość
   const sitF=m=>{const t=kbusy();if(t&&(state==='final'||/^(z_ok|n_v|v1)/.test(KT.cur||'')))return 40+(T*6|0)%4;const g=t&&T%5<2.7?24:T%19<9?12:18;return T%4.3<.14&&m<.2?g+5:g+Math.min(4,Math.round(m*4.4))},napF=()=>36+(T*2.2|0)%4;
   // kot chodzi po oparciu kanapy, siada, drzemie, a gdy ma coś do powiedzenia, siada i gada
   const CW={x:560,d:-1,m:'w',t:6,f:0,to:200};
-  function sofaCat(dt){const w=CW,talk=kbusy(),z=.48;w.t-=dt;
+  function sofaCat(dt){const w=CW,talk=kbusy(),z=.44;w.t-=dt;
     if(talk){if(w.m!=='s'){w.m='s'}w.t=Math.max(w.t,2.5)}
     else if(w.m==='w'){const v=62;w.x+=w.d*v*dt;w.f+=v*dt/(8.218*z);if((w.to-w.x)*w.d<=0){const q=Math.random();w.m=q<.27?'n':q<.62?'c':'s';w.t=w.m==='n'?rnd(8,13):w.m==='c'?rnd(3.5,6):rnd(3,6)}}
     else if(w.t<=0){w.m='w';w.to=w.x>430?rnd(95,330):rnd(500,740);w.d=w.to>w.x?1:-1}
@@ -1713,7 +1713,7 @@ function host(){
     const bub=(x,y,w,h,px)=>{box(x,y+6,w,h,20,'rgba(42,21,48,.4)');box(x,y,w,h,20,'#fff');c.beginPath();c.moveTo(x+4,y+h/2-12);c.lineTo(px,y+h/2+4);c.lineTo(x+4,y+h/2+14);c.fillStyle='#fff';c.fill();para(KT.txt,x+w/2,y+h/2+1,w-34,h-10,h>76?31:27,INK)};
     const bub2=(x,y,w,h,px,l)=>{box(x,y+6,w,h,20,'rgba(42,21,48,.4)');const q=l?x+w-4:x+4;c.beginPath();c.moveTo(q,y+h/2-12);c.lineTo(px,y+h/2+6);c.lineTo(q,y+h/2+14);c.fillStyle='#fff';c.fill();box(x,y,w,h,20,'#fff');para(KT.txt,x+w/2,y+h/2+1,w-30,h-10,27,INK)};
     if(state==='lobby'){if(MEN.m)return;const sl=CW.x-90,sr=734-CW.x,l=sl>sr,w=Math.min(l?sl:sr,500,200+KT.txt.length*8);c.globalAlpha=e;bub2(l?CW.x-70-w:CW.x+70,300,w,78,CW.x+(l?-44:44),l);c.globalAlpha=1}
-    else if(up){const y=50-(1-e)*150;catF(sitF(KT.m),up[0],y+60,.4,1);bub(up[0]+58,y-38,up[1],76,up[0]+38)}
+    else if(up){const y=50-(1-e)*150;catF(sitF(KT.m),up[0],y+60,.34,1);bub(up[0]+58,y-38,up[1],76,up[0]+38)}
     else if(state==='result'){const y=(1-e)*230;box(14,306+y,204,176,20,'rgba(42,21,48,.4)');box(14,300+y,204,176,20,'#fff');c.beginPath();c.moveTo(92,474+y);c.lineTo(108,498+y);c.lineTo(122,474+y);c.fillStyle='#fff';c.fill();para(KT.txt,116,388+y,184,158,25,INK);catF(sitF(KT.m),104,728+y,.7,1)}
     else if(state==='play'||state==='final'){if(MEN.m)return;const y=(1-e)*190,w=Math.min(400,150+KT.txt.length*6);catF(sitF(KT.m),66,724+y,.46,1);box(122,634+y,w,76,18,'rgba(42,21,48,.4)');box(122,630+y,w,76,18,'#fff');c.beginPath();c.moveTo(126,656+y);c.lineTo(106,672+y);c.lineTo(126,682+y);c.fillStyle='#fff';c.fill();para(KT.txt,122+w/2,669+y,w-24,68,23,INK)}
     else{const y=(1-e)*230;c.save();catF(sitF(KT.m),104,728+y,.78,1);bub(196,600+y,Math.min(640,230+KT.txt.length*9),104,172);c.restore()}}
