@@ -324,14 +324,14 @@ function Sound(){
   const hz=n=>440*Math.pow(2,(n-69)/12),on=()=>ac&&(ac.state==='running'||S.off);
   function boot(x){ac=x;const cp=ac.createDynamicsCompressor();cp.threshold.value=-16;cp.ratio.value=5;const out=ac.createGain();out.gain.value=.85;cp.connect(out);out.connect(ac.destination);
     mus=ac.createGain();fx=ac.createGain();mus.connect(cp);fx.connect(cp);
-    const n=ac.sampleRate,ir=ac.createBuffer(2,n*.9|0,n);for(let k=0;k<2;k++){const d=ir.getChannelData(k);let l=0;for(let i=0;i<d.length;i++){l+=((Math.random()*2-1)-l)*.35;d[i]=l*Math.pow(1-i/d.length,3)}}
-    rev=ac.createConvolver();rev.buffer=ir;const rg=ac.createGain();rg.gain.value=.5;rev.connect(rg);rg.connect(cp);
+    const n=ac.sampleRate,ir=S.off?ac.createBuffer(2,n*.9|0,n):null;if(ir)for(let k=0;k<2;k++){const d=ir.getChannelData(k);let l=0;for(let i=0;i<d.length;i++){l+=((Math.random()*2-1)-l)*.35;d[i]=l*Math.pow(1-i/d.length,3)}}
+    if(S.off){rev=ac.createConvolver();rev.buffer=ir}else{rev=ac.createDelay(.5);rev.delayTime.value=.085;const fb=ac.createGain();fb.gain.value=.34;rev.connect(fb);fb.connect(rev)}const rg=ac.createGain();rg.gain.value=S.off?.5:.32;rev.connect(rg);rg.connect(cp);
     nb=ac.createBuffer(1,n,n);const d=nb.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;vol();}
   function vol(){if(!ac)return;mus.gain.value=.44*LV[S.m];fx.gain.value=1.9*LV[S.s]}
   const env=(g,t,a,d,v)=>{g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(v*.035,t+a+d);g.gain.linearRampToValueAtTime(0,t+a+d+.02)};
   // o: f częstotliwość, to koniec, d długość, y barwa, v głośność, at opóźnienie, a narastanie, lp filtr, w pogłos
-  function tone(o){if(!on()||busy>46)return;const t=(o.t||ac.currentTime+.005)+(o.at||0),q=ac.createOscillator(),g=ac.createGain(),b=o.b||fx;q.type=o.y||'sine';q.frequency.setValueAtTime(o.f,t);if(o.to)q.frequency.exponentialRampToValueAtTime(o.to,t+o.d);env(g,t,o.a||.004,o.d,o.v||.2);let e=q;if(o.lp){const l=ac.createBiquadFilter();l.type='lowpass';l.frequency.setValueAtTime(o.lp,t);l.frequency.exponentialRampToValueAtTime(Math.max(120,o.lp*.3),t+o.d);q.connect(l);e=l}e.connect(g);g.connect(b);if(o.w&&(b===mus?S.m:S.s)){const s=ac.createGain();s.gain.value=o.w*(b===mus?.5*LV[S.m]:LV[S.s]);g.connect(s);s.connect(rev)}busy++;q.onended=()=>{busy--};q.start(t);q.stop(t+(o.a||.004)+o.d+.03)}
-  function nz(o){if(!on()||busy>46)return;const t=(o.t||ac.currentTime+.005)+(o.at||0),q=ac.createBufferSource(),g=ac.createGain(),l=ac.createBiquadFilter();q.buffer=nb;q.loop=true;l.type=o.y||'bandpass';l.Q.value=o.q||1;l.frequency.setValueAtTime(o.f,t);if(o.to)l.frequency.exponentialRampToValueAtTime(o.to,t+o.d);env(g,t,o.a||.003,o.d,o.v||.2);q.connect(l);l.connect(g);g.connect(o.b||fx);busy++;q.onended=()=>{busy--};q.start(t,Math.random()*.8);q.stop(t+(o.a||.003)+o.d+.03)}
+  function tone(o){if(!on()||busy>30)return;const t=(o.t||ac.currentTime+.005)+(o.at||0),q=ac.createOscillator(),g=ac.createGain(),b=o.b||fx;q.type=o.y||'sine';q.frequency.setValueAtTime(o.f,t);if(o.to)q.frequency.exponentialRampToValueAtTime(o.to,t+o.d);env(g,t,o.a||.004,o.d,o.v||.2);let e=q;if(o.lp){const l=ac.createBiquadFilter();l.type='lowpass';l.frequency.setValueAtTime(o.lp,t);l.frequency.exponentialRampToValueAtTime(Math.max(120,o.lp*.3),t+o.d);q.connect(l);e=l}e.connect(g);g.connect(b);if(o.w&&(b===mus?S.m:S.s)){const s=ac.createGain();s.gain.value=o.w*(b===mus?.5*LV[S.m]:LV[S.s]);g.connect(s);s.connect(rev)}busy++;q.onended=()=>{busy--};q.start(t);q.stop(t+(o.a||.004)+o.d+.03)}
+  function nz(o){if(!on()||busy>30)return;const t=(o.t||ac.currentTime+.005)+(o.at||0),q=ac.createBufferSource(),g=ac.createGain(),l=ac.createBiquadFilter();q.buffer=nb;q.loop=true;l.type=o.y||'bandpass';l.Q.value=o.q||1;l.frequency.setValueAtTime(o.f,t);if(o.to)l.frequency.exponentialRampToValueAtTime(o.to,t+o.d);env(g,t,o.a||.003,o.d,o.v||.2);q.connect(l);l.connect(g);g.connect(o.b||fx);busy++;q.onended=()=>{busy--};q.start(t,Math.random()*.8);q.stop(t+(o.a||.003)+o.d+.03)}
   const vr=(a)=>1+(Math.random()*2-1)*(a||.06),bell=(n,at,v,d)=>{const f=hz(n);tone({f:f,d:d||.5,v:v||.16,at:at,w:.3});tone({f:f*2.76,d:(d||.5)*.35,v:(v||.16)*.35,at:at})};
   const brass=(ns,at,d,v)=>ns.forEach(n=>{tone({f:hz(n),y:'sawtooth',d:d,v:v||.07,at:at,a:.02,lp:2600,w:.35});tone({f:hz(n)*1.005,y:'sawtooth',d:d,v:(v||.07)*.7,at:at,a:.02,lp:1800})});
   let lastHit=0,comboN=0,comboT=0;
@@ -374,7 +374,12 @@ function Sound(){
     if(R.hat[i]==='x'||hot)nz({t:t,b:b,f:7500,d:.035,v:.075,y:'highpass'});
     const m=R.mel[bar*16+i];if(m){if(R.my==='ma'){tone({t:t,b:b,f:hz(m),d:.16,v:.13});tone({t:t,b:b,f:hz(m+24),d:.05,v:.05})}else if(R.my==='bx'){tone({t:t,b:b,f:hz(m),d:.9,v:.1,w:.6});tone({t:t,b:b,f:hz(m+12),d:.4,v:.035})}else if(R.my==='ep'){tone({t:t,b:b,f:hz(m),d:.45,v:.13,w:.5});tone({t:t,b:b,f:hz(m+24),d:.09,v:.035})}else{tone({t:t,b:b,f:hz(m),y:'square',d:.17,v:.055,lp:3200,w:.35});tone({t:t,b:b,f:hz(m),y:'triangle',d:.2,v:.09})}}
     st++}
-  function music(k,hot,till){if(!on())return;if(!k||!S.m){cur='';return}const now=ac.currentTime;if(k!==cur){cur=k;st=0;nt=now+.12}if(nt<now-.3)nt=now+.05;const end=till||now+.2;let g=0;while(nt<end&&g++<4000){const R=TR[k],l=60/(R.bpm*(hot?1.16:1))/4;step(k,nt+(st&1?l*R.sw:0),l,hot);nt+=l}}
+  const ML={lobby:[9.79592,2.132],game:[7.27273,2.03],sleep:[12.97297,3.524],quiz:[9.23077,2.288],final:[8.13559,2.11]},MB={};let ms=null,mk='';
+  function mload(k){if(MB[k])return;MB[k]=1;fetch('muz/'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>{const q=ac.decodeAudioData(b,y,n);if(q&&q.catch)q.catch(n)})).then(b=>{MB[k]=b}).catch(()=>{MB[k]=2})}
+  function mstop(){if(ms){const g=ms.g,q=ms.q,t=ac.currentTime;ms=null;mk='';try{g.gain.setTargetAtTime(0,t,.06);q.stop(t+.4)}catch(e){}}}
+  function music(k,hot,till){if(!on())return;if(!till){if(!k||!S.m){mstop();cur='';return}const b=MB[k];if(!b){mload(k);mstop();return}if(b===1){mstop();return}
+      if(b!==2){if(mk!==k){mstop();const q=ac.createBufferSource(),g=ac.createGain();q.buffer=b;q.loop=true;q.loopStart=.25;q.loopEnd=.25+ML[k][0];g.gain.value=1/ML[k][1];q.connect(g);g.connect(mus);q.start(ac.currentTime+.05,.5);ms={q:q,g:g,h:0};mk=k}if(ms.h!==(hot?1:0)){ms.h=hot?1:0;ms.q.playbackRate.setTargetAtTime(hot?1.12:1,ac.currentTime,.12)}return}mstop()}
+    if(!k||!S.m){cur='';return}const now=ac.currentTime;if(k!==cur){cur=k;st=0;nt=now+.12}if(nt<now-.3)nt=now+.05;const end=till||now+.2;let g=0;while(nt<end&&g++<4000){const R=TR[k],l=60/(R.bpm*(hot?1.16:1))/4;step(k,nt+(st&1?l*R.sw:0),l,hot);nt+=l}}
   function duck(d){if(ac&&S.m){const v=.44*LV[S.m]*(d?.3:1);if(Math.abs(mus.gain.value-v)>.004)mus.gain.value+=(v-mus.gain.value)*.12}}
   return{boot:boot,X:X,music:music,duck:duck,vol:vol,S:S,get ac(){return ac}}}
 
@@ -926,7 +931,7 @@ function host(){
   /* dźwięk */
   const SND=Sound(),sfx=SND.X;let sndOn=false;
   SND.S.m=ls.get('kb-vm')===null?1:clamp(+ls.get('kb-vm')|0,0,2);SND.S.s=ls.get('kb-vs')===null?2:clamp(+ls.get('kb-vs')|0,0,2);
-  const wake=()=>{try{if(!SND.ac){const A=window.AudioContext||window.webkitAudioContext;SND.boot(new A());SND.ac.onstatechange=()=>{sndOn=SND.ac.state==='running'}}const ok=()=>{sndOn=SND.ac.state==='running'},q=SND.ac.resume();if(q&&q.then)q.then(ok,ok);ok()}catch(e){}};
+  const wake=()=>{try{if(!SND.ac){const A=window.AudioContext||window.webkitAudioContext;let cx;try{cx=new A({latencyHint:.12})}catch(e){cx=new A()}SND.boot(cx);SND.ac.onstatechange=()=>{sndOn=SND.ac.state==='running'}}const ok=()=>{sndOn=SND.ac.state==='running'},q=SND.ac.resume();if(q&&q.then)q.then(ok,ok);ok()}catch(e){}};
   ['keydown','keyup','click','pointerdown','pointerup','touchend'].forEach(t=>addEventListener(t,wake,true));
   function music(){const t=state==='final'?'final':state==='quiz'?(Z.ph==='rank'?'final':'quiz'):state==='lic'?(/go|late|ready/.test(A.ph)?'':'game'):state==='who'?(B.ph==='titles'?'final':'lobby'):state==='spy'?(SZ.ph==='talk'?'sleep':'quiz'):state==='map'||state==='pm'?'quiz':state==='play'||state==='intro'?(G.name==='Pobudka'?(state==='play'&&G.ph==='go'?'':'sleep'):'game'):'lobby';
     SND.duck(talking()||state==='intro');SND.music(t,state==='play'&&G.time<900&&tm<10||state==='quiz'&&Z.ph==='ask'&&tm<5||state==='draw'&&K.ph==='draw'&&tm<10||state==='map'&&M.ph==='ask'&&tm<5||state==='pm'&&N.ph==='write'&&tm<13)}
@@ -1681,15 +1686,19 @@ function host(){
     if(!KT.on)return;
     KT.todo=KT.todo.filter(o=>{if(t<o.t)return true;if(o.k===KT.key)o.f();return false});
     humans().forEach(p=>{if(!KT.seen[p.id]){KT.seen[p.id]=1;const n=kname(p.n);if(n&&sndOn)kget('im_'+n);if(state==='lobby')kplay(krnd('j'),p.n)}});
-    if(sndOn&&!KT.hi){KT.hi=1;kplay(krnd('w'),'',1);let l=Object.keys(KTX);const nx=()=>{const k=l.shift();if(k)kget(k).then(()=>setTimeout(nx,60))};setTimeout(nx,1500)}
+    if(sndOn&&!KT.hi){KT.hi=1;kplay(krnd('w'),'',1);let l=Object.keys(KTX);const nx=()=>{if(kbusy()){setTimeout(nx,700);return}const k=l.shift();if(k)kget(k).then(()=>setTimeout(nx,260))};setTimeout(nx,6000)}
+    // telewizor potrafi sam uśpić dźwięk: próbuj go obudzić
+    if(SND.ac&&SND.ac.state!=='running'&&t-(KT.wk||0)>1){KT.wk=t;try{const q=SND.ac.resume();if(q&&q.catch)q.catch(()=>{})}catch(e){}}
     if(state==='lobby'){if(!KT.idle)KT.idle=t;if(t-KT.idle>(humans().length?38:75)){if(!humans().length)kplay('w3');else kplay(krnd(XMAS&&Math.random()<.35?'x':'i'))}}
     if((state==='quiz'&&Z.ph==='ask'||state==='map'&&M.ph==='ask')&&!KT.one.t&&tm<9.5&&tm>8.5&&!talking()){KT.one.t=1;if(Math.random()<.6)kplay(krnd('t'))}
     if(state==='play'&&G.name==='Zepchnij z dywanu'&&!KT.one.f&&tm<48&&P.some(p=>p.fall>0)){KT.one.f=1;kplay('f1')}
     if(state==='play'&&!KT.one.o&&(G.name===GN[6]&&P.some(p=>p.a&&p.lf<=0)&&tm>4||G.name===GN[11]&&P.some(p=>p.a&&p.ser>=3)&&tm<34)){KT.one.o=1;kplay(G.name===GN[6]?'o1':'o2')}
     if(KT.pend&&!kbusy()){const s=KT.pend;KT.pend='';say(s)}
   }
-  const KIMG=new Image();KIMG.src=XMAS?'kot6x.webp':'kot6.webp';
-  const catF=(i,x,y,z,d)=>{if(!KIMG.width)return;c.save();c.translate(x,y);c.scale(z*(d||1),z);c.drawImage(KIMG,(i%8)*360,(i/8|0)*360,360,360,-180,-344,360,360);c.restore()};
+  const KIMG=new Image();KIMG.src=XMAS?'kot7x.webp':'kot7.webp';
+  // arkusz tniemy raz na małe klatki; duży obraz trzymany w całości potrafił zatykać telewizor
+  let KFR=null;KIMG.onload=()=>{const A=[];for(let i=0;i<64;i++){const n=document.createElement('canvas');n.width=n.height=270;n.getContext('2d').drawImage(KIMG,(i%8)*270,(i/8|0)*270,270,270,0,0,270,270);A.push(n)}KFR=A;KIMG.onload=null;KIMG.src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='};
+  const catF=(i,x,y,z,d)=>{if(!KFR)return;c.save();c.translate(x,y);c.scale(z*(d||1),z);c.drawImage(KFR[i],-180,-344,360,360);c.restore()};
   // klatki: 0 chód, 12 i 18 siad (pysk 0-4, mrugnięcie), 24 siad z machaniem łapą, 30 mycie, 36 drzemka, 40 radość
   const idleF=()=>{const a=T*3.1%8|0,e=T%11;if(a<2&&T%4.6<.7)return 23;if(CEAR>T||e<.42){const q=(CEAR>T?CEAR-T:.42-e)/.42;return q>.75||q<.25?62:63}return 54+a};
   const sitF=m=>{const t=kbusy();if(t&&(state==='final'||/^(z_ok|n_v|v1)/.test(KT.cur||'')))return 40+(T*6|0)%4;if(!t&&m<.12)return idleF();return(T%5<2.7?24:T%19<9?12:18)+Math.min(4,Math.round(m*4.4))},napF=()=>36+(T*2.2|0)%4;
