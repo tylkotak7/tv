@@ -1139,11 +1139,11 @@ function host(){
       else txt('…',640,250,90,'#b9a3d8');
       const s=Math.min(140,1160/L.length);L.forEach((p,i)=>{const x=640+(i-(L.length-1)/2)*s;pillow(x,540-(p.done?22:0),46,p.c,{sleep:!p.done&&!p.lock,ko:p.lock,happy:p.done});tag(p,x,612);if(p.done||p.lock)txt(p.gain,x,p.ms?450:464,34,'#fff');if(p.ms&&p.done)txt(Math.round(p.ms*1000)+' ms',x,478,20,'#e6dcff','center',s-6)})}
   },
-  {name:'Sprint do lodówki',pad:'lrj',btn:'Hop!',how:'Klep na zmianę lewa i prawa, a przed kapciem naciśnij „Hop!”. Dwa razy to samo i się potykasz.',time:40,
-    init(L){this.f=0;this.w=0;L.forEach(p=>{p.x=0;p.v=0;p.lk='';p.trip=0;p.fin=0;p.st=0;p.rate=rnd(5.6,7.4);p.hop=0;p.hi=0;p.y=0});this.hu=[.27,.52,.77]},
+  {name:'Sprint do lodówki',pad:'lr',btn:'',how:'Klep na zmianę: lewa, prawa, lewa, prawa. Kto pierwszy przy lodówce?',time:40,
+    init(L){this.f=0;this.w=0;L.forEach(p=>{p.x=0;p.v=0;p.lk='';p.trip=0;p.fin=0;p.st=0;p.rate=rnd(5.6,7.4);p.hop=0;p.hi=0;p.y=0});this.hu=[]},
     step(dt,L){L.forEach(p=>{p.trip=Math.max(0,p.trip-dt);
         if(p.bot&&!p.fin){p.bt-=dt;if(p.bt<=0){p.bt=1/p.rate*rnd(.7,1.3);p.q.push(Math.random()<.02?p.lk:p.lk==='l'?'r':'l')}}
-        while(p.q.length){const k=p.q.shift();if(p.trip||p.fin)continue;if(k==='a'){if(!p.hop){p.hop=.62;sfx.jump()}continue}if(k===p.lk){p.trip=.45;p.v*=.3;sfx.hit(300);sfx.ooh();buzz(p,120)}else{p.v+=.115;p.st++;sfx.step();if(p.st&1){const y=this.ly(L.indexOf(p),L.length);burst(100+p.x*960,y+24,'#e8cfa4',1,70)}}p.lk=k}
+        while(p.q.length){const k=p.q.shift();if(p.trip||p.fin)continue;if(k==='a'){if(!p.hop){p.hop=.62;sfx.jump()}continue}if(k===p.lk){p.trip=.18;p.v*=.75;sfx.hit(160);buzz(p,50)}else{p.v+=.115;p.st++;sfx.step();if(p.st&1){const y=this.ly(L.indexOf(p),L.length);burst(100+p.x*960,y+24,'#e8cfa4',1,70)}}p.lk=k}
         p.hop=Math.max(0,p.hop-dt);if(p.bot&&p.hi<3&&!p.hop&&!p.trip&&this.hu[p.hi]-p.x<.045&&Math.random()<dt*9)p.q.push('a');p.v*=Math.exp(-7*dt);if(!p.fin){p.x+=p.v*dt;if(p.hi<3&&p.x>this.hu[p.hi]-.012){p.hi++;if(!p.hop){p.trip=.75;p.v*=.15;sfx.hit(380);sfx.ooh();buzz(p,200);burst(120+p.x*960,this.ly(L.indexOf(p),L.length)+16,'#fff',9,220)}else{p.v+=.05;sfx.get()}}if(p.x>=1){p.x=1;p.fin=++this.f;p.g=100-this.f;if(this.f===1){sfx.win();shake(5)}else sfx.gold();buzz(p,200);burst(1090,this.ly(L.indexOf(p),L.length),COL[p.c],20,320)}else p.g=p.x*50}});
       if(this.f&&(this.w+=dt)>8||L.every(p=>p.fin)||!L.some(p=>!p.fin&&!p.bot)&&L.some(p=>!p.bot)&&this.w>3)tm=Math.min(tm,.01)},
     ly(i,n){const h=Math.min(130,540/n);return 400+(i-(n-1)/2)*h},
