@@ -665,7 +665,7 @@ function phone(code){
   COL.forEach((f,i)=>{const b=document.createElement('button');b.type='button';b.style.background=f;b.setAttribute('aria-label','Kolor '+(i+1));b.onclick=()=>{col=i;ls.set('kb-col',i);if(joined)tx({t:'col',c:i});sws()};$('sw').appendChild(b)});
   function sws(){if(col<0||taken.indexOf(col)>=0&&!joined){const f=COL.map((x,i)=>i).filter(i=>taken.indexOf(i)<0);if(col<0||f.length)col=f[Math.random()*f.length|0]}Array.from($('sw').children).forEach((b,i)=>{b.classList.toggle('on',i===col);b.disabled=taken.indexOf(i)>=0&&i!==col});if(!joined)$('ph').style.setProperty('--c',COL[col])}
   setInterval(()=>{if(joined||!$('join').classList.contains('on'))return;const c=$('cv0').getContext('2d'),t=Date.now()/1000;c.clearRect(0,0,220,220);const b=Math.sin(t*3)*.03;drawPillow(c,110,118-Math.abs(Math.sin(t*2.4))*8,74,col,{happy:1,sx:1-b,sy:1+b,dx:Math.sin(t)},t)},60);
-  function conn(){if(net&&net.room===room)return;if(net)net.stop();net=link(BROKERS[+room[0]],'kanapa/'+room+'/p',on,()=>{if(joined){hello();resend()}},()=>{seen=0});net.room=room}
+  function conn(){if(net&&net.room===room)return;if(net)net.stop();net=link(BROKERS[+room[0]],'kanapa/'+room+'/p',on,()=>{if(joined){hello();resend();syncStick()}},()=>{seen=0});net.room=room}
   const okc=c=>/^\d[A-Z0-9]{5}$/.test(c)&&BROKERS[+c[0]];
   function join(){
     nick=$('nick').value.trim().slice(0,10);room=$('code').value.trim().toUpperCase();
@@ -874,11 +874,18 @@ function phone(code){
   const S=$('stick'),K=$('knob'),R=$('ring');let pid=null,ox=0,oy=0,vx=0,vy=0,sx=0,sy=0,sentAt=0;
   const flush=f=>{const n=Date.now();if((vx!==sx||vy!==sy)&&(f||n-sentAt>65)){sx=vx;sy=vy;sentAt=n;tx({t:'s',x:vx,y:vy})}};
   setInterval(()=>flush(false),35);
+  // Po przerwaniu gestu telefon może nie dostać pointerup.
+  addEventListener('blur',center);
+  addEventListener('pagehide',center);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)center()});
+  // Ponów bieżący kierunek po wznowieniu połączenia, także gdy jest zerowy.
+  function syncStick(){if(st&&st.s==='play'&&st.m==='stick')tx({t:'s',x:vx,y:vy})}
+
   addEventListener('resize',()=>center());
   function center(){pid=null;vx=vy=0;K.style.left=R.style.left='50%';K.style.top=R.style.top='50%';flush(true)}
   S.addEventListener('pointerdown',e=>{if(pid!==null)return;pid=e.pointerId;try{S.setPointerCapture(pid)}catch(x){}const b=S.getBoundingClientRect();ox=e.clientX-b.left;oy=e.clientY-b.top;K.style.left=R.style.left=ox+'px';K.style.top=R.style.top=oy+'px'});
   S.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const b=S.getBoundingClientRect();let x=(e.clientX-b.left-ox)/65,y=(e.clientY-b.top-oy)/65;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}K.style.left=ox+x*65+'px';K.style.top=oy+y*65+'px';if(l<.15)x=y=0;vx=Math.round(x*20)/20;vy=Math.round(y*20)/20;flush(false)});
-  ['pointerup','pointercancel'].forEach(t=>S.addEventListener(t,e=>{if(e.pointerId===pid)center()}));
+  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>S.addEventListener(t,e=>{if(e.pointerId===pid)center()}));
   [['hb','a'],['hl','l'],['hr','r']].forEach(a=>{const b=$(a[0]);b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('d');tx({t:'b',k:a[1]});if(a[1]==='a'&&dash&&!b.classList.contains('c')){b.classList.add('c');setTimeout(()=>b.classList.remove('c'),1100)}if(navigator.vibrate)navigator.vibrate(12)});['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,()=>b.classList.remove('d')))});
   document.addEventListener('contextmenu',e=>e.preventDefault());
 }
