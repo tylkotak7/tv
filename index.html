@@ -891,11 +891,13 @@ function phone(code){
 
 /* ======================= TELEWIZOR ======================= */
 function host(){
-  const cv=$('tv'),W=1280,H=720;cv.style.display='block';let c=cv.getContext('2d'),sc=1;
-  function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px';sc=clamp(s*(window.devicePixelRatio||1),.5,1.5);cv.width=W*sc;cv.height=H*sc;cache={}}
+  const cv=$('tv'),W=1280,H=720;cv.style.display='block';let c=cv.getContext('2d'),sc=1,CAP=1.5;
+  function fit(){const s=Math.min(innerWidth/W,innerHeight/H);cv.style.width=W*s+'px';cv.style.height=H*s+'px';sc=clamp(s*(window.devicePixelRatio||1),.5,CAP);cv.width=W*sc;cv.height=H*sc;cache={}}
   let cache={};addEventListener('resize',fit);fit();
   if(document.fonts&&document.fonts.load)document.fonts.load('800 40px "Baloo 2"').then(()=>{cache={}}).catch(()=>{});
-  const layer=(k,f)=>{if(!cache[k]){const n=document.createElement('canvas');n.width=W*sc;n.height=H*sc;const o=c;c=n.getContext('2d');c.scale(sc,sc);f();c=o;cache[k]=n}c.drawImage(cache[k],0,0,W,H)};
+  // w pamięci trzymamy tylko cztery ostatnie tła, resztę oddajemy telewizorowi
+  const drop=k=>{const n=cache[k];if(n){n.width=n.height=0;delete cache[k]}};let LU=[];
+  const layer=(k,f)=>{if(LU[0]!==k){LU=[k].concat(LU.filter(q=>q!==k));while(LU.length>4)drop(LU.pop())}if(!cache[k]){const n=document.createElement('canvas');n.width=W*sc;n.height=H*sc;const o=c;c=n.getContext('2d');c.scale(sc,sc);f();c=o;cache[k]=n}c.drawImage(cache[k],0,0,W,H)};
 
   /* rysowanie */
   const rr=(x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
@@ -1069,7 +1071,7 @@ function host(){
     c.save();rr(84,132,1112,512,20);c.clip();for(let i=0;i<14;i++){c.fillStyle='rgba(70,130,185,.22)';c.fillRect(84+i*84,132,42,512)}for(let j=0;j<7;j++){c.fillStyle='rgba(70,130,185,.22)';c.fillRect(84,132+j*84,1112,42)}for(let i=0;i<14;i++)for(let j=0;j<7;j++){c.fillStyle='rgba(255,255,255,.30)';c.fillRect(84+i*84+19,132+j*84,4,42);c.fillRect(84+i*84,132+j*84+19,42,4)}
     glow(640,388,330,'235,248,255',.32);c.restore();stitch(98,146,1084,484,14,'rgba(255,255,255,.6)');
     for(let i=0;i<48;i++){c.fillStyle='#fff3dc';c.fillRect(66+i*24,98,5,10);c.fillRect(66+i*24,668,5,10)}vig(.5)};
-  const only=(o,k,f)=>{if(o.lk!==k){if(o.lk)delete cache[o.lk];o.lk=k}layer(k,f)};
+  const only=(o,k,f)=>{if(o.lk!==k){if(o.lk)drop(o.lk);o.lk=k}layer(k,f)};
   const arena=()=>{planks(0,0,W,H);box(62,118,1156,560,34,'rgba(42,21,48,.36)');box(58,106,1164,564,34,'#a8324a');box(70,118,1140,540,26,CREAM);box(84,132,1112,512,20,'#2a8a80');for(let i=0;i<15;i++)for(let j=0;j<7;j++)if((i+j)&1)oval(120+i*74,166+j*74,11,11,'rgba(247,230,201,.22)');oval(640,388,150,120,'rgba(247,230,201,.18)');oval(640,388,112,88,'rgba(29,106,101,.6)');for(let i=0;i<48;i++){c.fillStyle='#fff3dc';c.fillRect(66+i*24,98,5,10);c.fillRect(66+i*24,668,5,10)}vig(.5)};
   const squash=(p,dt)=>{p.sq=(p.sq||0)*Math.exp(-7*dt)};
   const SQ=(p,o)=>{const q=(p.sq||0)*.2;o.sx=1+q;o.sy=1-q;return o};
@@ -1771,9 +1773,9 @@ function host(){
     if(state==='play'&&!KT.one.o&&(G.name===GN[6]&&P.some(p=>p.a&&p.lf<=0)&&tm>4||G.name===GN[11]&&P.some(p=>p.a&&p.ser>=3)&&tm<34)){KT.one.o=1;kplay(G.name===GN[6]?'o1':'o2')}
     if(KT.pend&&!kbusy()){const s=KT.pend;KT.pend='';say(s)}
   }
-  const KIMG=new Image();KIMG.src=XMAS?'kot7x.webp':'kot7.webp';
+  const KIMG=new Image();let KTR=0;KIMG.onerror=()=>{if(!KFR&&KTR<20)setTimeout(()=>{KTR++;KIMG.src=(XMAS&&KTR%3!==2?'kot7x.webp':'kot7.webp')+'?r='+KTR},1500+KTR*700)};KIMG.src=XMAS?'kot7x.webp':'kot7.webp';
   // arkusz tniemy raz na małe klatki; duży obraz trzymany w całości potrafił zatykać telewizor
-  let KFR=null;KIMG.onload=()=>{const A=[];for(let i=0;i<64;i++){const n=document.createElement('canvas');n.width=n.height=270;n.getContext('2d').drawImage(KIMG,(i%8)*270,(i/8|0)*270,270,270,0,0,270,270);A.push(n)}KFR=A;KIMG.onload=null;KIMG.src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='};
+  let KFR=null;KIMG.onload=()=>{const A=[];for(let i=0;i<64;i++){const n=document.createElement('canvas');n.width=n.height=270;n.getContext('2d').drawImage(KIMG,(i%8)*270,(i/8|0)*270,270,270,0,0,270,270);A.push(n)}KFR=A;KIMG.onload=KIMG.onerror=null;KIMG.src='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='};
   const catF=(i,x,y,z,d)=>{if(!KFR)return;c.save();c.translate(x,y);c.scale(z*(d||1),z);c.drawImage(KFR[i],-180,-344,360,360);c.restore()};
   // klatki: 0 chód, 12 i 18 siad (pysk 0-4, mrugnięcie), 24 siad z machaniem łapą, 30 mycie, 36 drzemka, 40 radość
   const idleF=()=>{const a=T*3.1%8|0,e=T%11;if(a<2&&T%4.6<.7)return 23;if(CEAR>T||e<.42){const q=(CEAR>T?CEAR-T:.42-e)/.42;return q>.75||q<.25?62:63}return 54+a};
@@ -1967,9 +1969,11 @@ function host(){
     if((state!=='lobby')&&!humans().some(p=>n-p.seen<60000)){lobby();ch=true}
     if(ch||n-lastSend>2500)cast()}
   setInterval(gc,1000);
-  let prev=0;
+  let prev=0,FA=16,FS=0;
   function frame(t){
     if(state!==lastSt){lastSt=state;if(state==='result')P.forEach(p=>{p.sn=0})}
+    // gdy telewizor długo nie wyrabia, rysuj w mniejszej rozdzielczości
+    {const d=t-prev;if(d>0&&d<250&&T>6){FA+=(d-FA)*.02;if(FA>27){if(++FS>120&&sc>.7){CAP=sc>1?1:.67;FA=16;FS=0;fit()}}else FS=0}}
     const dt=Math.min(.05,(t-prev)/1000||0);prev=t;const sp=window.KB_SPEED||1;for(let i=0;i<sp;i++)step(dt);T+=dt;music();
     c=cv.getContext('2d');shk*=Math.exp(-9*dt);const sx=shk>.4?rnd(-shk,shk):0,sy=shk>.4?rnd(-shk,shk):0;c.setTransform(sc,0,0,sc,sx*sc,sy*sc);
     if(state==='lobby')drawLobby(dt);
